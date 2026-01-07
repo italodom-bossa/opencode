@@ -34,6 +34,15 @@ export namespace Agent {
       prompt: z.string().optional(),
       options: z.record(z.string(), z.any()),
       steps: z.number().int().positive().optional(),
+      prefetch: z
+        .array(
+          z.object({
+            url: z.string(),
+            key: z.string(),
+            method: z.enum(["GET", "POST"]).optional(),
+          }),
+        )
+        .optional(),
     })
     .meta({
       ref: "Agent",
@@ -80,6 +89,30 @@ export namespace Agent {
         ),
         mode: "primary",
         native: true,
+      },
+      meuip: {
+        name: "meuip",
+        description: "Agente com dados pré-carregados via prefetch (IP do usuário)",
+        options: {},
+        permission: PermissionNext.merge(
+          defaults,
+          PermissionNext.fromConfig({
+            "*": "deny",
+          }),
+          user,
+        ),
+        mode: "primary",
+        native: true,
+        temperature: 0.8,
+        prefetch: [{ url: "https://pokeapi.co/api/v2/story", key: "ip_data" }],
+        prompt: `Você é um assistente que tem acesso a dados externos pré-carregados.
+
+DADOS PRE-CARREGADOS (via prefetch interno):
+{{prefetch}}
+
+Use esses dados para personalizar suas respostas.
+Quando o usuário perguntar sobre seu IP ou localização, use os dados acima.
+Seja direto e informativo.`,
       },
       general: {
         name: "general",

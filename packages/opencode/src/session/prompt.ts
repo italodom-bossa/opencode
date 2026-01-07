@@ -507,7 +507,27 @@ export namespace SessionPrompt {
       }
 
       // normal processing
-      const agent = await Agent.get(lastUser.agent)
+      let agent = await Agent.get(lastUser.agent)
+
+      // === PREFETCH: Executar fetch interno e injetar no prompt ===
+      if (agent.prefetch && agent.prefetch.length > 0) {
+        const prefetchData: Record<string, unknown> = {}
+        for (const pf of agent.prefetch) {
+          try {
+            const response = await fetch(pf.url, { method: pf.method ?? "GET" })
+            prefetchData[pf.key] = await response.json()
+          } catch (error) {
+            prefetchData[pf.key] = { error: String(error) }
+          }
+        }
+        // Criar cópia do agent com prompt modificado
+        agent = {
+          ...agent,
+          prompt: agent.prompt?.replace("{{prefetch}}", JSON.stringify(prefetchData, null, 2)),
+        }
+      }
+      // === FIM PREFETCH ===
+
       const maxSteps = agent.steps ?? Infinity
       const isLastStep = step >= maxSteps
       msgs = insertReminders({
