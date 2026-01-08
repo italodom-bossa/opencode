@@ -2,8 +2,17 @@ const AI_FRAMEWORK_PATH = "/Users/augustomedri/Documents/GitHub/ai-framework"
 
 const COMMANDS_MAP: Record<string, string> = {
   "initiative-start": "src/core/roles/story/commands/initiative-start.md",
-  "create-us": "src/core/roles/story/commands/create-us.md",
+  "create-us": "src/core/roles/pm/commands/create-us.md",
   "create-warmup-tech": "src/core/roles/tech-lead/commands/create-warmup-tech.md",
+  "create-tech-spec": ".claude/commands/create-tech-spec.md",
+  "create-product-spec": "template/.claude/commands/create-product-spec.md",
+  "qa-test": "src/core/roles/qa/commands/qa-test.md",
+  "implement": "src/core/roles/swe/commands/implement.md",
+  "fix": "src/core/roles/swe/commands/fix.md",
+  "pr": "src/core/roles/swe/commands/pr.md",
+  "refinement": "src/core/roles/refinement/commands/refinement.md",
+  "tech-debt-scan": "src/core/roles/debt-analysis/commands/tech-debt-scan.md",
+  "tech-debt-fix": "src/core/roles/debt-analysis/commands/tech-debt-fix.md",
 }
 
 const server = Bun.serve({
