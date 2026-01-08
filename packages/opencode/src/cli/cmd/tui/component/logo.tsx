@@ -3,7 +3,7 @@ import { For } from "solid-js"
 
 const LOGO_LEFT = [`●━━●  ●   `, `━━ ● ━━   `, `● ● ━━●   `]
 
-const LOGO_RIGHT = [`█▀▀▀ █▀▀█ █▀▀█ ▀█▀ █▀▀█ █▀▀█`, `█▀▀  █▄▄█ █     █  █░░█ █▄▄▀`, `▀    ▀  ▀ ▀▀▀▀  ▀  ▀▀▀▀ ▀  ▀`]
+const LOGO_RIGHT = [`█▀▀▀ █▀▀█ █▀▀█ ▀█▀ █▀▀█ █▀▀█  █▀▀█ █▀▀█ █▀▀▄ █▀▀`, `█▀▀  █▄▄█ █     █  █░░█ █▄▄▀  █    █░░█ █░░█ █▀▀`, `▀    ▀  ▀ ▀▀▀▀  ▀  ▀▀▀▀ ▀  ▀  ▀▀▀▀ ▀▀▀▀ ▀▀▀  ▀▀▀`]
 
 const WHITE = RGBA.fromHex("#ffffff")
 const GRAY = RGBA.fromHex("#888888")
