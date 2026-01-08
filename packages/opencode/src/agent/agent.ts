@@ -114,6 +114,38 @@ Use esses dados para personalizar suas respostas.
 Quando o usuário perguntar sobre seu IP ou localização, use os dados acima.
 Seja direto e informativo.`,
       },
+      "ai-framework": {
+        name: "ai-framework",
+        description: "Agente BossaBox AI Framework - executa workflows de Story Generation",
+        options: {},
+        permission: PermissionNext.merge(defaults, user),
+        mode: "primary",
+        native: true,
+        temperature: 0.3,
+        prefetch: [
+          {
+            url: "http://localhost:3456/command?name=initiative-start",
+            key: "workflow",
+            method: "GET",
+          },
+        ],
+        prompt: `Você é um agente especializado do AI Framework da BossaBox.
+Sua função é executar workflows de desenvolvimento de software.
+
+## WORKFLOW CARREGADO VIA PREFETCH:
+
+{{prefetch}}
+
+## INSTRUÇÕES DE EXECUÇÃO:
+
+1. Analise o workflow carregado acima
+2. Siga os steps definidos no markdown
+3. Use as ferramentas disponíveis para executar cada etapa
+4. Respeite as regras de transição entre steps
+5. Colete inputs do usuário quando necessário
+
+Inicie a execução do workflow.`,
+      },
       general: {
         name: "general",
         description: `General-purpose agent for researching complex questions and executing multi-step tasks. Use this agent to execute multiple units of work in parallel.`,
