@@ -1,45 +1,75 @@
 # POC: AI Framework Remote Agents
 
-Integração do OpenCode com AI Framework via prefetch de prompts remotos.
+Integração do Factor Code (OpenCode fork) com AI Framework via prefetch de prompts remotos.
 
 ## Arquitetura
 
 ```
-OpenCode                          API Local (3456)              AI Framework
+Factor Code                       API Local (3456)              AI Framework
 ────────────────────────────────────────────────────────────────────────────
 
-  Agent: ai-framework             GET /command?name=X           src/core/roles/
+  Agents com prefetch             Serve markdowns               src/core/roles/
   ┌─────────────────────┐         ┌─────────────────┐          ┌──────────────┐
-  │ prefetch:           │ ──────► │ Serve markdown  │ ◄─────── │ commands/*.md│
-  │   url: localhost    │         │ do ai-framework │          │ agents/*.md  │
-  │   key: workflow     │         └─────────────────┘          └──────────────┘
-  │                     │                │
-  │ prompt:             │                │
-  │   {{prefetch}}      │ ◄──────────────┘
-  │   injetado aqui     │
+  │ swe                 │ ──────► │ /swe/workflow   │ ◄─────── │ swe/         │
+  │ swe-planner         │ ──────► │ /swe/subagent   │          │  subagents/  │
+  │ swe-coder-be        │         │ /swe/template   │          │  commands/   │
+  │ swe-coder-fe        │         │ /command        │          │  templates/  │
+  │ ...                 │         └─────────────────┘          └──────────────┘
   └─────────────────────┘
 
-  Command: /initiative-start
+  Commands
   ┌─────────────────────┐
-  │ agent: ai-framework │
-  │ Usa o agent acima   │
+  │ /implement          │
+  │ /fix                │
+  │ /pr                 │
   └─────────────────────┘
 ```
 
-## Componentes
+## Estrutura da API
 
-### 1. API Local (`poc-remote-agents/api/server.ts`)
-- Serve markdowns do ai-framework
-- Rota: `GET /command?name=initiative-start`
-- Retorna JSON: `{ command, content }`
+### Endpoints
 
-### 2. Agent `ai-framework` (`packages/opencode/src/agent/agent.ts`)
-- Tem prefetch configurado para buscar o workflow
-- Placeholder `{{prefetch}}` é substituído pelo conteúdo
+| Endpoint | Descrição |
+|----------|-----------|
+| `GET /` | Lista todos os recursos disponíveis |
+| `GET /health` | Health check |
+| `GET /command?name=X` | Busca um command |
+| `GET /swe/subagent?name=X` | Busca um subagent SWE |
+| `GET /swe/template?name=X` | Busca um template SWE |
+| `GET /swe/workflow?name=X` | Busca um workflow SWE |
 
-### 3. Command `/initiative-start` (`.opencode/command/initiative-start.md`)
-- Usa o agent `ai-framework`
-- Inicia o workflow de Story Generation
+### Commands Disponíveis (12)
+
+- `initiative-start`, `create-us`, `create-warmup-tech`
+- `create-tech-spec`, `create-product-spec`
+- `qa-test`, `refinement`
+- `tech-debt-scan`, `tech-debt-fix`
+- `swe-implement`, `swe-fix`, `swe-pr`
+
+### SWE Subagents (14)
+
+- `bug-analyzer`, `code-quality-gate`, `code-review`
+- `coder-be`, `coder-fe`, `debug-fe`
+- `doc-sync`, `environment-validator`
+- `plan-review`, `planner`, `pr-generator`
+- `qa-integration`, `uiux`, `us-planner`
+
+## Agents no Factor Code
+
+### Primary Agents
+- `swe` - Software Engineer principal
+- `ai-framework` - Workflows de Story Generation
+
+### Subagents (via prefetch)
+- `swe-planner` - Planeja implementação
+- `swe-coder-be` - Backend
+- `swe-coder-fe` - Frontend
+- `swe-code-review` - Code review
+- `swe-bug-analyzer` - Análise de bugs
+- `swe-pr-generator` - Geração de PRs
+- `swe-qa-integration` - Integração QA
+- `swe-debug-fe` - Debug frontend
+- `swe-uiux` - UI/UX
 
 ## Como Testar
 
@@ -53,39 +83,35 @@ bun run server.ts
 ### 2. Testar a API
 
 ```bash
-# Health check
-curl http://localhost:3456/health
+# Listar tudo
+curl http://localhost:3456/
 
-# Listar commands disponíveis
-curl http://localhost:3456/commands
+# Buscar subagent
+curl "http://localhost:3456/swe/subagent?name=planner"
 
-# Buscar um command
-curl "http://localhost:3456/command?name=initiative-start"
+# Buscar workflow
+curl "http://localhost:3456/swe/workflow?name=swe"
 ```
 
-### 3. Rodar o OpenCode
+### 3. Rodar o Factor Code
 
 ```bash
-cd /path/to/opencode-fork
-bun install
 bun run dev
 ```
 
-### 4. Usar o Command
+### 4. Usar os Commands
 
-No OpenCode:
-- Pressione Tab para alternar para o agent `ai-framework`
-- Ou digite `/initiative-start`
+```
+/implement US-001
+/fix BUG-001
+/pr
+```
 
-## Validação
+## Fluxo de Execução
 
-- **Prompt remoto funciona**: O workflow é carregado da API via prefetch
-- **Integração ai-framework**: Commands do ai-framework acessíveis no OpenCode
-- **Arquitetura escalável**: Fácil adicionar mais commands/agents
-
-## Próximos Passos
-
-1. Autenticação na API
-2. Múltiplos workflows (create-us, create-warmup-tech)
-3. Cache de prompts
-4. Deploy da API em produção
+1. Usuário executa `/implement`
+2. Factor Code carrega agent `swe`
+3. Agent faz prefetch do workflow da API
+4. Workflow é injetado no prompt via `{{prefetch}}`
+5. Agent executa, chamando subagents conforme necessário
+6. Cada subagent faz prefetch de suas instruções

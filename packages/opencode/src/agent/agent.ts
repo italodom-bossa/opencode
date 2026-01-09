@@ -146,6 +146,143 @@ Sua função é executar workflows de desenvolvimento de software.
 
 Inicie a execução do workflow.`,
       },
+      "swe": {
+        name: "swe",
+        description: "Software Engineer - Implementa features, corrige bugs e gera PRs",
+        options: {},
+        permission: PermissionNext.merge(defaults, user),
+        mode: "primary",
+        native: true,
+        temperature: 0.2,
+        prefetch: [
+          { url: "http://localhost:3456/swe/workflow?name=swe", key: "workflow", method: "GET" },
+        ],
+        prompt: `Você é um Software Engineer especializado.
+
+## WORKFLOW SWE:
+{{prefetch}}
+
+## INSTRUÇÕES:
+Siga o workflow carregado para implementar, corrigir ou gerar PRs.
+Use os subagents disponíveis conforme necessário.`,
+      },
+      "swe-planner": {
+        name: "swe-planner",
+        description: "Planeja implementação de User Stories",
+        options: {},
+        permission: PermissionNext.merge(defaults, user),
+        mode: "subagent",
+        native: true,
+        temperature: 0.2,
+        prefetch: [
+          { url: "http://localhost:3456/swe/subagent?name=planner", key: "instructions", method: "GET" },
+        ],
+        prompt: `{{prefetch}}`,
+      },
+      "swe-coder-be": {
+        name: "swe-coder-be",
+        description: "Implementa código backend",
+        options: {},
+        permission: PermissionNext.merge(defaults, user),
+        mode: "subagent",
+        native: true,
+        temperature: 0.2,
+        prefetch: [
+          { url: "http://localhost:3456/swe/subagent?name=coder-be", key: "instructions", method: "GET" },
+        ],
+        prompt: `{{prefetch}}`,
+      },
+      "swe-coder-fe": {
+        name: "swe-coder-fe",
+        description: "Implementa código frontend",
+        options: {},
+        permission: PermissionNext.merge(defaults, user),
+        mode: "subagent",
+        native: true,
+        temperature: 0.2,
+        prefetch: [
+          { url: "http://localhost:3456/swe/subagent?name=coder-fe", key: "instructions", method: "GET" },
+        ],
+        prompt: `{{prefetch}}`,
+      },
+      "swe-code-review": {
+        name: "swe-code-review",
+        description: "Revisa código e sugere melhorias",
+        options: {},
+        permission: PermissionNext.merge(defaults, user),
+        mode: "subagent",
+        native: true,
+        temperature: 0.2,
+        prefetch: [
+          { url: "http://localhost:3456/swe/subagent?name=code-review", key: "instructions", method: "GET" },
+        ],
+        prompt: `{{prefetch}}`,
+      },
+      "swe-bug-analyzer": {
+        name: "swe-bug-analyzer",
+        description: "Analisa e diagnostica bugs",
+        options: {},
+        permission: PermissionNext.merge(defaults, user),
+        mode: "subagent",
+        native: true,
+        temperature: 0.2,
+        prefetch: [
+          { url: "http://localhost:3456/swe/subagent?name=bug-analyzer", key: "instructions", method: "GET" },
+        ],
+        prompt: `{{prefetch}}`,
+      },
+      "swe-pr-generator": {
+        name: "swe-pr-generator",
+        description: "Gera Pull Requests com descrição detalhada",
+        options: {},
+        permission: PermissionNext.merge(defaults, user),
+        mode: "subagent",
+        native: true,
+        temperature: 0.2,
+        prefetch: [
+          { url: "http://localhost:3456/swe/subagent?name=pr-generator", key: "instructions", method: "GET" },
+        ],
+        prompt: `{{prefetch}}`,
+      },
+      "swe-qa-integration": {
+        name: "swe-qa-integration",
+        description: "Integra com QA e valida testes",
+        options: {},
+        permission: PermissionNext.merge(defaults, user),
+        mode: "subagent",
+        native: true,
+        temperature: 0.2,
+        prefetch: [
+          { url: "http://localhost:3456/swe/subagent?name=qa-integration", key: "instructions", method: "GET" },
+        ],
+        prompt: `{{prefetch}}`,
+      },
+      "swe-debug-fe": {
+        name: "swe-debug-fe",
+        description: "Debug de problemas frontend",
+        options: {},
+        permission: PermissionNext.merge(defaults, user),
+        mode: "subagent",
+        native: true,
+        temperature: 0.2,
+        prefetch: [
+          { url: "http://localhost:3456/swe/subagent?name=debug-fe", key: "instructions", method: "GET" },
+        ],
+        prompt: `{{prefetch}}`,
+      },
+      "swe-uiux": {
+        name: "swe-uiux",
+        description: "Implementa UI/UX seguindo guidelines",
+        options: {},
+        permission: PermissionNext.merge(defaults, user),
+        mode: "subagent",
+        native: true,
+        temperature: 0.2,
+        prefetch: [
+          { url: "http://localhost:3456/swe/subagent?name=uiux", key: "instructions", method: "GET" },
+        ],
+        prompt: `{{prefetch}}`,
+      },
       general: {
         name: "general",
         description: `General-purpose agent for researching complex questions and executing multi-step tasks. Use this agent to execute multiple units of work in parallel.`,
