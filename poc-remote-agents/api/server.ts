@@ -7,12 +7,53 @@ const COMMANDS_MAP: Record<string, string> = {
   "create-tech-spec": ".claude/commands/create-tech-spec.md",
   "create-product-spec": "template/.claude/commands/create-product-spec.md",
   "qa-test": "src/core/roles/qa/commands/qa-test.md",
-  "implement": "src/core/roles/swe/commands/implement.md",
-  "fix": "src/core/roles/swe/commands/fix.md",
-  "pr": "src/core/roles/swe/commands/pr.md",
   "refinement": "src/core/roles/refinement/commands/refinement.md",
   "tech-debt-scan": "src/core/roles/debt-analysis/commands/tech-debt-scan.md",
   "tech-debt-fix": "src/core/roles/debt-analysis/commands/tech-debt-fix.md",
+  "swe-implement": "src/core/roles/swe/commands/implement.md",
+  "swe-fix": "src/core/roles/swe/commands/fix.md",
+  "swe-pr": "src/core/roles/swe/commands/pr.md",
+}
+
+const SWE_SUBAGENTS_MAP: Record<string, string> = {
+  "bug-analyzer": "src/core/roles/swe/subagents/bug-analyzer-agent.md",
+  "code-quality-gate": "src/core/roles/swe/subagents/code-quality-gate-agent.md",
+  "code-review": "src/core/roles/swe/subagents/code-review-agent.md",
+  "coder-be": "src/core/roles/swe/subagents/coder-be-agent.md",
+  "coder-fe": "src/core/roles/swe/subagents/coder-fe-agent.md",
+  "debug-fe": "src/core/roles/swe/subagents/debug-fe-agent.md",
+  "doc-sync": "src/core/roles/swe/subagents/doc-sync-agent.md",
+  "environment-validator": "src/core/roles/swe/subagents/environment-validator-agent.md",
+  "plan-review": "src/core/roles/swe/subagents/plan-review-agent.md",
+  "planner": "src/core/roles/swe/subagents/planner-agent.md",
+  "pr-generator": "src/core/roles/swe/subagents/pr-generator-agent.md",
+  "qa-integration": "src/core/roles/swe/subagents/qa-integration-agent.md",
+  "uiux": "src/core/roles/swe/subagents/uiux-agent.md",
+  "us-planner": "src/core/roles/swe/subagents/us-planner-agent.md",
+}
+
+const SWE_TEMPLATES_MAP: Record<string, string> = {
+  "pr-summary": "src/core/roles/swe/templates/template-pr-summary.md",
+}
+
+const SWE_WORKFLOWS_MAP: Record<string, string> = {
+  "swe": "src/core/roles/swe/swe.md",
+  "swe-orchestration": "src/core/roles/swe/docs/swe-orchestration-guide.md",
+}
+
+async function serveFile(relativePath: string, name: string, type: string) {
+  const filePath = `${AI_FRAMEWORK_PATH}/${relativePath}`
+  const file = Bun.file(filePath)
+
+  if (!(await file.exists())) {
+    return Response.json({ error: `file not found: ${relativePath}` }, { status: 404 })
+  }
+
+  const content = await file.text()
+  return Response.json(
+    { name, type, path: relativePath, content },
+    { headers: { "Access-Control-Allow-Origin": "*" } },
+  )
 }
 
 const server = Bun.serve({
@@ -34,85 +75,82 @@ const server = Bun.serve({
       return Response.json({ status: "ok", source: "ai-framework" })
     }
 
-    if (url.pathname === "/commands" && req.method === "GET") {
-      return Response.json(
-        { commands: Object.keys(COMMANDS_MAP) },
-        { headers: { "Access-Control-Allow-Origin": "*" } },
-      )
-    }
-
-    if (url.pathname === "/command" && req.method === "POST") {
-      const body = await req.json()
-      const commandName = body.command
-
-      if (!commandName) {
-        return Response.json({ error: "command name required" }, { status: 400 })
-      }
-
-      const relativePath = COMMANDS_MAP[commandName]
-      if (!relativePath) {
-        return Response.json(
-          { error: `command '${commandName}' not found`, available: Object.keys(COMMANDS_MAP) },
-          { status: 404 },
-        )
-      }
-
-      const filePath = `${AI_FRAMEWORK_PATH}/${relativePath}`
-      const file = Bun.file(filePath)
-
-      if (!(await file.exists())) {
-        return Response.json({ error: `file not found: ${relativePath}` }, { status: 404 })
-      }
-
-      const content = await file.text()
-
+    if (url.pathname === "/" && req.method === "GET") {
       return Response.json(
         {
-          command: commandName,
-          path: relativePath,
-          content,
+          commands: Object.keys(COMMANDS_MAP),
+          swe: {
+            subagents: Object.keys(SWE_SUBAGENTS_MAP),
+            templates: Object.keys(SWE_TEMPLATES_MAP),
+            workflows: Object.keys(SWE_WORKFLOWS_MAP),
+          },
         },
         { headers: { "Access-Control-Allow-Origin": "*" } },
       )
     }
 
     if (url.pathname === "/command" && req.method === "GET") {
-      const commandName = url.searchParams.get("name")
+      const name = url.searchParams.get("name")
+      if (!name) return Response.json({ error: "?name= required" }, { status: 400 })
 
-      if (!commandName) {
-        return Response.json({ error: "?name= parameter required" }, { status: 400 })
+      const path = COMMANDS_MAP[name]
+      if (!path) {
+        return Response.json({ error: `command '${name}' not found`, available: Object.keys(COMMANDS_MAP) }, { status: 404 })
       }
+      return serveFile(path, name, "command")
+    }
 
-      const relativePath = COMMANDS_MAP[commandName]
-      if (!relativePath) {
-        return Response.json({ error: `command '${commandName}' not found` }, { status: 404 })
+    if (url.pathname === "/swe/subagent" && req.method === "GET") {
+      const name = url.searchParams.get("name")
+      if (!name) return Response.json({ error: "?name= required" }, { status: 400 })
+
+      const path = SWE_SUBAGENTS_MAP[name]
+      if (!path) {
+        return Response.json({ error: `subagent '${name}' not found`, available: Object.keys(SWE_SUBAGENTS_MAP) }, { status: 404 })
       }
+      return serveFile(path, name, "swe-subagent")
+    }
 
-      const filePath = `${AI_FRAMEWORK_PATH}/${relativePath}`
-      const file = Bun.file(filePath)
+    if (url.pathname === "/swe/template" && req.method === "GET") {
+      const name = url.searchParams.get("name")
+      if (!name) return Response.json({ error: "?name= required" }, { status: 400 })
 
-      if (!(await file.exists())) {
-        return Response.json({ error: `file not found` }, { status: 404 })
+      const path = SWE_TEMPLATES_MAP[name]
+      if (!path) {
+        return Response.json({ error: `template '${name}' not found`, available: Object.keys(SWE_TEMPLATES_MAP) }, { status: 404 })
       }
+      return serveFile(path, name, "swe-template")
+    }
 
-      const content = await file.text()
+    if (url.pathname === "/swe/workflow" && req.method === "GET") {
+      const name = url.searchParams.get("name")
+      if (!name) return Response.json({ error: "?name= required" }, { status: 400 })
 
-      return Response.json(
-        { command: commandName, content },
-        { headers: { "Access-Control-Allow-Origin": "*" } },
-      )
+      const path = SWE_WORKFLOWS_MAP[name]
+      if (!path) {
+        return Response.json({ error: `workflow '${name}' not found`, available: Object.keys(SWE_WORKFLOWS_MAP) }, { status: 404 })
+      }
+      return serveFile(path, name, "swe-workflow")
     }
 
     return Response.json({ error: "not found" }, { status: 404 })
   },
 })
 
-console.log(`AI-Framework API running at http://localhost:${server.port}`)
-console.log(`Source: ${AI_FRAMEWORK_PATH}`)
-console.log(`\nEndpoints:`)
-console.log(`  GET  /health             - Health check`)
-console.log(`  GET  /commands           - List available commands`)
-console.log(`  GET  /command?name=X     - Get command content`)
-console.log(`  POST /command            - Get command { "command": "name" }`)
-console.log(`\nAvailable commands:`)
-Object.keys(COMMANDS_MAP).forEach((cmd) => console.log(`  - ${cmd}`))
+console.log(`\n🚀 AI-Framework API running at http://localhost:${server.port}`)
+console.log(`📁 Source: ${AI_FRAMEWORK_PATH}`)
+console.log(`\n📡 Endpoints:`)
+console.log(`  GET  /                      - List all available resources`)
+console.log(`  GET  /health                - Health check`)
+console.log(`  GET  /command?name=X        - Get command`)
+console.log(`  GET  /swe/subagent?name=X   - Get SWE subagent`)
+console.log(`  GET  /swe/template?name=X   - Get SWE template`)
+console.log(`  GET  /swe/workflow?name=X   - Get SWE workflow`)
+console.log(`\n📋 Commands (${Object.keys(COMMANDS_MAP).length}):`)
+Object.keys(COMMANDS_MAP).forEach((cmd) => console.log(`    - ${cmd}`))
+console.log(`\n🤖 SWE Subagents (${Object.keys(SWE_SUBAGENTS_MAP).length}):`)
+Object.keys(SWE_SUBAGENTS_MAP).forEach((agent) => console.log(`    - ${agent}`))
+console.log(`\n📄 SWE Templates (${Object.keys(SWE_TEMPLATES_MAP).length}):`)
+Object.keys(SWE_TEMPLATES_MAP).forEach((tpl) => console.log(`    - ${tpl}`))
+console.log(`\n🔄 SWE Workflows (${Object.keys(SWE_WORKFLOWS_MAP).length}):`)
+Object.keys(SWE_WORKFLOWS_MAP).forEach((wf) => console.log(`    - ${wf}`))
