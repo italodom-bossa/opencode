@@ -55,6 +55,9 @@ import { Worktree } from "../worktree"
 // @ts-ignore This global is needed to prevent ai-sdk from logging warnings to stdout https://github.com/vercel/ai/blob/2dc67e0ef538307f21368db32d5a12345d98831b/packages/ai/src/logger/log-warnings.ts#L85
 globalThis.AI_SDK_LOG_WARNINGS = false
 
+// [TEST] Token Logger
+import { appendFileSync, writeFileSync } from "fs"
+
 export namespace Server {
   const log = Log.create({ service: "server" })
 
@@ -2836,6 +2839,20 @@ export namespace Server {
 
   export function listen(opts: { port: number; hostname: string; mdns?: boolean; cors?: string[] }) {
     _corsWhitelist = opts.cors ?? []
+
+    // [TEST] Token Logger - intercepta eventos via GlobalBus
+    const LOG_FILE = "/app/packages/opencode/log.txt"
+    writeFileSync(LOG_FILE, `--- Token Logger Started: ${new Date().toISOString()} ---\n`)
+    GlobalBus.on("event", ({ payload }) => {
+      if (payload.type === "message.updated") {
+        const info = payload.properties?.info
+        if (info?.role === "assistant" && info?.tokens) {
+          const logLine = `[${new Date().toISOString()}] model=${info.model?.id} tokens_in=${info.tokens.input} tokens_out=${info.tokens.output} cost=$${info.cost?.toFixed(6) ?? 0}\n`
+          appendFileSync(LOG_FILE, logLine)
+        }
+      }
+    })
+    // [END TEST]
 
     const args = {
       hostname: opts.hostname,
