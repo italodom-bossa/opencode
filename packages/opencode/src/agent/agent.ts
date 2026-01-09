@@ -283,6 +283,91 @@ Use os subagents disponíveis conforme necessário.`,
         ],
         prompt: `{{prefetch}}`,
       },
+      "tech-lead": {
+        name: "tech-lead",
+        description: "Tech Lead - Gera especificações técnicas com Red Team Thinking",
+        options: {},
+        permission: PermissionNext.merge(defaults, user),
+        mode: "primary",
+        native: true,
+        temperature: 0.2,
+        prefetch: [
+          { url: "http://localhost:3456/tech-lead/workflow?name=tech-lead", key: "workflow", method: "GET" },
+        ],
+        prompt: `Você é um Tech Lead especializado em arquitetura e especificações técnicas.
+
+## WORKFLOW TECH LEAD:
+{{prefetch}}
+
+## INSTRUÇÕES:
+Siga o workflow carregado para gerar especificações técnicas.
+Use os subagents disponíveis conforme necessário.`,
+      },
+      "tech-lead-codebase-explorer": {
+        name: "tech-lead-codebase-explorer",
+        description: "Explora codebase e extrai informações de especificação técnica",
+        options: {},
+        permission: PermissionNext.merge(defaults, user),
+        mode: "subagent",
+        native: true,
+        temperature: 0.2,
+        prefetch: [
+          { url: "http://localhost:3456/tech-lead/subagent?name=codebase-explorer", key: "instructions", method: "GET" },
+        ],
+        prompt: `{{prefetch}}`,
+      },
+      "tech-lead-design-system-generator": {
+        name: "tech-lead-design-system-generator",
+        description: "Gera design-system.md analisando o codebase",
+        options: {},
+        permission: PermissionNext.merge(defaults, user),
+        mode: "subagent",
+        native: true,
+        temperature: 0.2,
+        prefetch: [
+          { url: "http://localhost:3456/tech-lead/subagent?name=design-system-generator", key: "instructions", method: "GET" },
+        ],
+        prompt: `{{prefetch}}`,
+      },
+      "tech-lead-warmup-tech-builder": {
+        name: "tech-lead-warmup-tech-builder",
+        description: "Constrói documentos warmup_tech.md estruturados",
+        options: {},
+        permission: PermissionNext.merge(defaults, user),
+        mode: "subagent",
+        native: true,
+        temperature: 0.2,
+        prefetch: [
+          { url: "http://localhost:3456/tech-lead/subagent?name=warmup-tech-builder", key: "instructions", method: "GET" },
+        ],
+        prompt: `{{prefetch}}`,
+      },
+      "tech-lead-warmup-tech-discovery": {
+        name: "tech-lead-warmup-tech-discovery",
+        description: "Coleta informações técnicas através de perguntas estruturadas",
+        options: {},
+        permission: PermissionNext.merge(defaults, user),
+        mode: "subagent",
+        native: true,
+        temperature: 0.2,
+        prefetch: [
+          { url: "http://localhost:3456/tech-lead/subagent?name=warmup-tech-discovery", key: "instructions", method: "GET" },
+        ],
+        prompt: `{{prefetch}}`,
+      },
+      "tech-lead-warmup-tech-validator": {
+        name: "tech-lead-warmup-tech-validator",
+        description: "Valida completude e qualidade das especificações geradas",
+        options: {},
+        permission: PermissionNext.merge(defaults, user),
+        mode: "subagent",
+        native: true,
+        temperature: 0.2,
+        prefetch: [
+          { url: "http://localhost:3456/tech-lead/subagent?name=warmup-tech-validator", key: "instructions", method: "GET" },
+        ],
+        prompt: `{{prefetch}}`,
+      },
       general: {
         name: "general",
         description: `General-purpose agent for researching complex questions and executing multi-step tasks. Use this agent to execute multiple units of work in parallel.`,
